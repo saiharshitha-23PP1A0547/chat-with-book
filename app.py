@@ -3,7 +3,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
@@ -44,7 +44,6 @@ else:
         ctx = "\n\n".join([f"[Page {d.metadata.get('page',0)+1}] {d.page_content}" for d in docs])
         pages = ", ".join(sorted(set([f"Page {d.metadata.get('page',0)+1}" for d in docs])))
         prompt = ChatPromptTemplate.from_template("Answer ONLY from context.\nContext:\n{context}\nQ: {question}\nAnswer simple:")
-        MODEL = st.secrets.get("GROQ_MODEL", "openai/gpt-oss-20b")
-        llm = ChatGroq(model=MODEL, temperature=0, groq_api_key=st.secrets["GROQ_API_KEY"])
+        llm = ChatOpenAI(model="gpt-4o-mini", temperature=0, openai_api_key=st.secrets["OPENAI_API_KEY"])
         ans = (prompt | llm | StrOutputParser()).invoke({"context":ctx,"question":q})
         st.session_state.msgs.append({"role":"assistant","content":ans,"pages":pages}); st.rerun()
