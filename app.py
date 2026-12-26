@@ -10,7 +10,6 @@ from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-# ---------- PAGE CONFIG ----------
 st.set_page_config(
     page_title="Chat With Any Book",
     page_icon="📚",
@@ -18,7 +17,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ---------- LIBRARY CSS ----------
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap');
@@ -27,7 +25,6 @@ st.markdown("""
     h1, h2, h3 { font-family: 'Playfair Display', serif !important; color: #3E2723 !important; }
     p, div, span, label { font-family: 'Inter', sans-serif !important; }
     
-    /* Header */
     .library-header {
         background: linear-gradient(135deg, #3E2723 0%, #6D4C41 50%, #8D6E63 100%);
         padding: 30px 30px 25px 30px;
@@ -41,7 +38,6 @@ st.markdown("""
     .library-header h1 { color: white !important; font-size: 42px !important; margin: 0 !important; }
     .library-header p { color: #FFE0B2 !important; font-size: 16px !important; margin-top: 8px !important; }
     
-    /* Sidebar */
     [data-testid="stSidebar"] { background: #4E342E !important; }
     [data-testid="stSidebar"] * { color: #FFE0B2 !important; }
     [data-testid="stSidebar"] .stButton button {
@@ -49,7 +45,6 @@ st.markdown("""
         font-weight: 700 !important; border-radius: 12px !important; width: 100%;
     }
     
-    /* Chat Bubbles */
     .user-bubble {
         background: #6D4C41; color: white;
         padding: 12px 16px; border-radius: 18px 18px 4px 18px;
@@ -71,11 +66,22 @@ st.markdown("""
         background: white; padding: 16px; border-radius: 14px;
         border: 1px solid #D7CCC8; text-align: center;
     }
+    /* FIXED - All 3 Home Cards Same Size */
+    .home-card {
+        background: white; padding: 16px; border-radius: 14px;
+        border: 1px solid #D7CCC8; text-align: center;
+        height: 190px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+    .home-card h3 { font-size: 20px !important; margin: 8px 0 6px 0 !important; }
+    .home-card p { font-size: 14px !important; color: #6D4C41 !important; margin: 0 !important; line-height: 1.4 !important; }
     .stChatInput { border-radius: 20px !important; }
 </style>
 """, unsafe_allow_html=True)
 
-# ---------- HEADER ----------
 st.markdown("""
 <div class="library-header">
     <div style="font-size:50px;">📚</div>
@@ -84,7 +90,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# ---------- SESSION STATE ----------
 if "vectorstore" not in st.session_state:
     st.session_state.vectorstore = None
 if "messages" not in st.session_state:
@@ -94,7 +99,6 @@ if "book_name" not in st.session_state:
 if "total_pages" not in st.session_state:
     st.session_state.total_pages = 0
 
-# ---------- SIDEBAR - LIBRARY SHELF ----------
 with st.sidebar:
     st.markdown("### 📖 My Library")
     st.markdown("---")
@@ -111,7 +115,6 @@ with st.sidebar:
                 splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)
                 chunks = splitter.split_documents(docs)
                 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
-                # Batch for speed
                 vectorstore = FAISS.from_documents(chunks, embeddings)
                 st.session_state.vectorstore = vectorstore
                 st.session_state.book_name = uploaded_file.name
@@ -140,38 +143,32 @@ with st.sidebar:
         st.info("No book opened yet.\nUpload a PDF to start chatting.")
         st.markdown("**How it works:**\n1. Upload PDF\n2. We read it in RAM only\n3. Ask questions\n4. Close tab = Everything deleted")
 
-# ---------- MAIN CHAT AREA ----------
 if not st.session_state.vectorstore:
     col1, col2, col3 = st.columns(3)
     with col1:
-        st.markdown('<div class="book-card"><div style="font-size:35px;">📄</div><h3>1. Upload</h3><p>Any PDF book, notes, or research paper</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="home-card"><div style="font-size:35px;">📄</div><h3>1. Upload</h3><p>Any PDF book, notes, or research paper</p></div>', unsafe_allow_html=True)
     with col2:
-        st.markdown('<div class="book-card"><div style="font-size:35px;">💬</div><h3>2. Ask</h3><p>Ask in simple English like talking to a teacher</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="home-card"><div style="font-size:35px;">💬</div><h3>2. Ask</h3><p>Ask in simple English like talking to a teacher</p></div>', unsafe_allow_html=True)
     with col3:
-        st.markdown('<div class="book-card"><div style="font-size:35px;">📍</div><h3>3. Get Page No.</h3><p>Every answer shows which page it came from</p></div>', unsafe_allow_html=True)
+        st.markdown('<div class="home-card"><div style="font-size:35px;">📍</div><h3>3. Get Page No.</h3><p>Every answer shows which page it came from</p></div>', unsafe_allow_html=True)
     st.markdown("<br><p style='text-align:center; color:#8D6E63;'>👈 Upload a book from the left Library to begin</p>", unsafe_allow_html=True)
 else:
     st.markdown(f"### 📕 Now Reading: **{st.session_state.book_name}**")
     st.markdown("---")
-
-    # Show history
     for msg in st.session_state.messages:
         if msg["role"] == "user":
             st.markdown(f'<div class="user-bubble">🙋 {msg["content"]}</div>', unsafe_allow_html=True)
         else:
             st.markdown(f'<div class="ai-bubble">📚 {msg["content"]}<br><span class="page-badge">📍 {msg.get("pages","")}</span></div>', unsafe_allow_html=True)
 
-    # Chat Input
     if question := st.chat_input("Ask about this book... e.g. What is the main idea?"):
         st.session_state.messages.append({"role": "user", "content": question})
         st.markdown(f'<div class="user-bubble">🙋 {question}</div>', unsafe_allow_html=True)
-
         with st.spinner("🔍 Searching in book..."):
             retriever = st.session_state.vectorstore.as_retriever(search_kwargs={"k": 5})
             docs = retriever.invoke(question)
             context = "\n\n".join([f"[Page {d.metadata.get('page', 0)+1}] {d.page_content}" for d in docs])
             pages = ", ".join(sorted(set([f"Page {d.metadata.get('page', 0)+1}" for d in docs])))
-
             prompt = ChatPromptTemplate.from_template(
                 "You are a helpful librarian. Answer ONLY from the book context below. "
                 "If answer is not in context, say 'Not found in this book.'\n\n"
@@ -180,6 +177,5 @@ else:
             llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0, groq_api_key=st.secrets["GROQ_API_KEY"])
             chain = prompt | llm | StrOutputParser()
             answer = chain.invoke({"context": context, "question": question})
-
             st.session_state.messages.append({"role": "assistant", "content": answer, "pages": pages})
             st.markdown(f'<div class="ai-bubble">📚 {answer}<br><span class="page-badge">📍 Sources: {pages}</span></div>', unsafe_allow_html=True)
