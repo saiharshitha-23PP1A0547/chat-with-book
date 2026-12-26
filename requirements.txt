@@ -2,9 +2,6 @@ streamlit
 langchain
 langchain-community
 langchain-groq
-langchain-huggingface
-langchain-core
-faiss-cpu
 pypdf
-sentence-transformers
-langchain-text-splitters
+scikit-learn
+numpy
