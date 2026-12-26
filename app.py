@@ -8,8 +8,6 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 st.set_page_config(page_title="Chat With Any Book", page_icon="📚", layout="centered")
-
-# BLACK TEXT ON WHITE - NO LIGHT COLORS
 st.markdown("""<style>
 .stApp { background-color: white !important; }
 * { color: black !important; }
@@ -46,6 +44,7 @@ else:
         ctx = "\n\n".join([f"[Page {d.metadata.get('page',0)+1}] {d.page_content}" for d in docs])
         pages = ", ".join(sorted(set([f"Page {d.metadata.get('page',0)+1}" for d in docs])))
         prompt = ChatPromptTemplate.from_template("Answer ONLY from context.\nContext:\n{context}\nQ: {question}\nAnswer simple:")
-        llm = ChatGroq(model="llama-3.1-8b-instant", temperature=0, groq_api_key=st.secrets["GROQ_API_KEY"])
+        MODEL = st.secrets.get("GROQ_MODEL", "openai/gpt-oss-20b")
+        llm = ChatGroq(model=MODEL, temperature=0, groq_api_key=st.secrets["GROQ_API_KEY"])
         ans = (prompt | llm | StrOutputParser()).invoke({"context":ctx,"question":q})
         st.session_state.msgs.append({"role":"assistant","content":ans,"pages":pages}); st.rerun()
