@@ -44,6 +44,6 @@ else:
         ctx = "\n\n".join([f"[Page {d.metadata.get('page',0)+1}] {d.page_content}" for d in docs])
         pages = ", ".join(sorted(set([f"Page {d.metadata.get('page',0)+1}" for d in docs])))
         prompt = ChatPromptTemplate.from_template("Answer ONLY from context.\nContext:\n{context}\nQ: {question}\nAnswer simple:")
-        llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash", temperature=0, google_api_key=st.secrets["GEMINI_API_KEY"])
+        llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0, google_api_key=st.secrets["GEMINI_API_KEY"])
         ans = (prompt | llm | StrOutputParser()).invoke({"context":ctx,"question":q})
         st.session_state.msgs.append({"role":"assistant","content":ans,"pages":pages}); st.rerun()
