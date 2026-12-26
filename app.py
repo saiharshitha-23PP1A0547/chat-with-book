@@ -11,7 +11,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
 
 st.set_page_config(page_title="Chat With Any Book", page_icon="📚")
-st.title("📚 Chat With Any Book - No Storage")
+st.title("📚 Chat With Any Book")
 st.write("Upload a PDF book. Ask questions. Get answers with Page Number. Nothing is saved.")
 
 # API Key from Streamlit Secrets
