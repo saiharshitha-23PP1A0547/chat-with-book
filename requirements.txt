@@ -5,3 +5,4 @@ langchain-groq
 pypdf
 scikit-learn
 numpy
+langchain-openai
